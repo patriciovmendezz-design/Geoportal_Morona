@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Análisis de la calidad del agua en la cuenca del río Santiago</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v10.4.0/ol.css">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #eef3f8;
+      color: #22324a;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b3d91, #1565c0);
+      color: white;
+      text-align: center;
+      padding: 30px 20px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.2;
+    }
+
+    header p {
+      margin: 10px 0 0;
+      font-size: 16px;
+      opacity: 0.95;
+    }
+
+    nav {
+      background: white;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #1565c0;
+      border: 1px solid #1565c0;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-weight: bold;
+      font-size: 14px;
+      background: white;
+      transition: 0.25s;
+    }
+
+    nav a:hover {
+      background: #1565c0;
+      color: white;
+    }
+
+    .section {
+      max-width: 1250px;
+      margin: 24px auto;
+      padding: 0 18px;
+      scroll-margin-top: 90px;
+    }
+
+    .box {
+      background: white;
+      border: 1px solid #d7e0ea;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #0b3d91;
+      font-size: 30px;
+    }
+
+    h3 {
+      color: #1565c0;
+      margin-top: 0;
+    }
+
+    p {
+      line-height: 1.65;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      margin-bottom: 12px;
+    }
+
+    .btn-group button,
+    .btn-group a {
+      background: #1565c0;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: 0.25s;
+    }
+
+    .btn-group button:hover,
+    .btn-group a:hover {
+      background: #0b3d91;
+    }
+
+    #map-info {
+      padding: 14px 16px;
+      background: #f8fbff;
+      border: 1px solid #d7e0ea;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      line-height: 1.9;
+      font-size: 15px;
+    }
+
+    #map {
+      width: 100%;
+      height: 700px;
+      background: #dfe6ec;
+      border: 1px solid #d7e0ea;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .cv-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .photo-card {
+      background: #f8fbff;
+      border: 1px solid #d7e0ea;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .photo-card img {
+      width: 100%;
+      max-width: 220px;
+      border-radius: 12px;
+      border: 3px solid #dbe7f3;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .info-item {
+      background: #f8fbff;
+      border: 1px solid #d7e0ea;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .info-item strong {
+      display: block;
+      color: #0b3d91;
+      margin-bottom: 6px;
+    }
+
+    .highlight {
+      background: #eaf2fb;
+      border-left: 5px solid #1565c0;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-top: 12px;
+    }
+
+    .download-card {
+      background: #fbfdff;
+      border: 1px solid #d7e0ea;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .contact-form {
+      max-width: 760px;
+    }
+
+    .contact-form label {
+      display: block;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      font-weight: bold;
+      color: #0b3d91;
+    }
+
+    .contact-form input,
+    .contact-form textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #c8d4df;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fcfdff;
+    }
+
+    .contact-form textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    footer {
+      margin-top: 20px;
+      background: #e8eef5;
+      text-align: center;
+      padding: 18px;
+      font-size: 13px;
+      color: #475569;
+    }
+
+    @media (max-width: 900px) {
+      .cv-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      #map {
+        height: 520px;
+      }
+
+      header h1 {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Análisis de la calidad del agua en la cuenca del río Santiago</h1>
+    <p>Geoportal académico | Patricio Vladimir Méndez Zambrano</p>
+  </header>
+
+  <nav>
+    <a href="#visor">Visor</a>
+    <a href="#wms">Visualización WMS</a>
+    <a href="#cv">Curriculum Vitae</a>
+    <a href="#descargas">Descargas</a>
+    <a href="#contacto">Contacto</a>
+  </nav>
+
+  <section id="visor" class="section">
+    <div class="box">
+      <h2>Visor cartográfico</h2>
+
+      <div id="map-info">
+        <strong>Estado:</strong> <span id="estado">Cargando visor...</span><br>
+        <strong>Coordenadas:</strong> <span id="coords">Mueva el cursor sobre el mapa</span><br>
+        <strong>Capa activa:</strong> <span id="capaActivaInfo">mendez:Cuenca_Santiago,mendez:monitoreo,mendez:rios</span>
+      </div>
+
+      <div id="map"></div>
+    </div>
+  </section>
+
+  <section id="wms" class="section">
+    <div class="box">
+      <h2>Visualización y cambio de capas WMS</h2>
+      <p>Seleccione una capa y el sistema la activará en el visor y volverá a centrar el mapa.</p>
+
+      <div class="btn-group">
+        <button type="button" onclick="activarCapaYBajar('mendez:Cuenca_Santiago')">Ver Cuenca_Santiago</button>
+        <button type="button" onclick="activarCapaYBajar('mendez:monitoreo')">Ver monitoreo</button>
+        <button type="button" onclick="activarCapaYBajar('mendez:rios')">Ver ríos</button>
+        <button type="button" onclick="activarCapaYBajar('mendez:Cuenca_Santiago,mendez:monitoreo,mendez:rios')">Ver composición</button>
+      </div>
+
+      <div class="highlight">
+        <strong>Capa activa actual:</strong>
+        <span id="capaActivaTexto">mendez:Cuenca_Santiago,mendez:monitoreo,mendez:rios</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="cv" class="section">
+    <div class="box">
+      <h2>Curriculum vitae del estudiante</h2>
+
+      <div class="cv-layout">
+        <div class="photo-card">
+          <img src="foto.jpg" alt="Foto de Patricio Méndez">
+        </div>
+
+        <div>
+          <div class="info-grid">
+            <div class="info-item">
+              <strong>Nombre</strong>
+              Patricio Vladimir Méndez Zambrano
+            </div>
+
+            <div class="info-item">
+              <strong>Correo institucional</strong>
+              patricio.mende@espoch.edu.ec
+            </div>
+
+            <div class="info-item">
+              <strong>Teléfono</strong>
+              0995351093
+            </div>
+
+            <div class="info-item">
+              <strong>Ubicación</strong>
+              Ecuador
+            </div>
+
+            <div class="info-item">
+              <strong>Formación actual</strong>
+              Doctorando en Ingeniería del Agua y Medioambiental
+            </div>
+
+            <div class="info-item">
+              <strong>Institución</strong>
+              Escuela Superior Politécnica de Chimborazo
+            </div>
+          </div>
+
+          <div class="highlight">
+            <strong>Perfil profesional</strong><br>
+            Profesional con experiencia en docencia universitaria, monitoreo ambiental, gestión ambiental y calidad del agua. Su trabajo integra bioindicadores, ecosistemas fluviales, teledetección, análisis espacial y evaluación ambiental aplicada.
+          </div>
+
+          <div class="btn-group">
+            <a href="cv.pdf" target="_blank">📄 Ver / descargar CV en PDF</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="descargas" class="section">
+    <div class="box">
+      <h2>Descarga de capas en SHP, KML y GML</h2>
+
+      <div class="download-card">
+        <h3>Capa: Cuenca_Santiago</h3>
+        <div class="btn-group">
+          <a href="https://geoserver.idesinde.com:8443/geoserver/mendez/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=mendez:Cuenca_Santiago&outputFormat=shape-zip" target="_blank">Descargar SHP</a>
+          <a href="https://geoserver.idesinde.com:8443/geoserver/mendez/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=mendez:Cuenca_Santiago&outputFormat=application/vnd.google-earth.kml+xml" target="_blank">Descargar KML</a>
+          <a href="https://geoserver.idesinde.com:8443/geoserver/mendez/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=mendez:Cuenca_Santiago&outputFormat=application/gml+xml; version=3.2" target="_blank">Descargar GML</a>
+        </div>
+      </div>
+
+      <div class="download-card">
+        <h3>Capa: monitoreo</h3>
+        <div class="btn-group">
+          <a href="https://geoserver.idesinde.com:8443/geoserver/mendez/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=mendez:monitoreo&outputFormat=shape-zip" target="_blank">Descargar SHP</a>
+          <a href="https://geoserver.idesinde.com:8443/geoserver/mendez/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=mendez:monitoreo&outputFormat=application/vnd.google-earth.kml+xml" target="_blank">Descargar KML</a>
+          <a href="https://geoserver.idesinde.com:8443/geoserver/mendez/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=mendez:monitoreo&outputFormat=application/gml+xml; version=3.2" target="_blank">Descargar GML</a>
+        </div>
+      </div>
+
+      <div class="download-card">
+        <h3>Capa: rios</h3>
+        <div class="btn-group">
+          <a href="https://geoserver.idesinde.com:8443/geoserver/mendez/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=mendez:rios&outputFormat=shape-zip" target="_blank">Descargar SHP</a>
+          <a href="https://geoserver.idesinde.com:8443/geoserver/mendez/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=mendez:rios&outputFormat=application/vnd.google-earth.kml+xml" target="_blank">Descargar KML</a>
+          <a href="https://geoserver.idesinde.com:8443/geoserver/mendez/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=mendez:rios&outputFormat=application/gml+xml; version=3.2" target="_blank">Descargar GML</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contacto" class="section">
+    <div class="box">
+      <h2>Contacto</h2>
+
+      <form class="contact-form" onsubmit="enviarCorreo(event)">
+        <label for="nombre">Nombre</label>
+        <input type="text" id="nombre" required>
+
+        <label for="correo">Correo electrónico</label>
+        <input type="email" id="correo" required>
+
+        <label for="asunto">Asunto</label>
+        <input type="text" id="asunto" required>
+
+        <label for="mensaje">Mensaje</label>
+        <textarea id="mensaje" required></textarea>
+
+        <div class="btn-group">
+          <button type="submit">Enviar correo</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    Geoportal académico desarrollado con OpenLayers y GeoServer | Proyecto de maestría
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/ol@v10.4.0/dist/ol.js"></script>
+
+  <script>
+    const estado = document.getElementById('estado');
+    const coords = document.getElementById('coords');
+    const capaActivaInfo = document.getElementById('capaActivaInfo');
+    const capaActivaTexto = document.getElementById('capaActivaTexto');
+
+    let wmsLayer;
+
+    const map = new ol.Map({
+      target: 'map',
+      view: new ol.View({
+        center: ol.proj.transform([-77.9, -2.45], 'EPSG:4326', 'EPSG:3857'),
+        zoom: 8
+      }),
+      layers: [
+        new ol.layer.Tile({
+          source: new ol.source.OSM()
+        })
+      ],
+      controls: ol.control.defaults.defaults().extend([
+        new ol.control.ScaleLine()
+      ])
+    });
+
+    function centrarCuenca() {
+      const extent4326 = [-79.1, -4.6, -76.9, -0.7];
+      const extent3857 = ol.proj.transformExtent(extent4326, 'EPSG:4326', 'EPSG:3857');
+      map.getView().fit(extent3857, {
+        padding: [40, 40, 40, 40],
+        duration: 500,
+        maxZoom: 9
+      });
+    }
+
+    function cambiarCapa(nombreCapa) {
+      if (wmsLayer) {
+        map.removeLayer(wmsLayer);
+      }
+
+      wmsLayer = new ol.layer.Tile({
+        source: new ol.source.TileWMS({
+          url: 'https://geoserver.idesinde.com:8443/geoserver/mendez/wms',
+          params: {
+            'LAYERS': nombreCapa,
+            'FORMAT': 'image/png',
+            'TRANSPARENT': true
+          },
+          serverType: 'geoserver'
+        })
+      });
+
+      map.addLayer(wmsLayer);
+      estado.textContent = 'Visor cargado correctamente';
+      capaActivaInfo.textContent = nombreCapa;
+      capaActivaTexto.textContent = nombreCapa;
+
+      setTimeout(function() {
+        map.updateSize();
+        centrarCuenca();
+      }, 200);
+    }
+
+    function activarCapaYBajar(nombreCapa) {
+      cambiarCapa(nombreCapa);
+      document.getElementById('visor').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    map.on('pointermove', function(event) {
+      const lonLat = ol.proj.toLonLat(event.coordinate);
+      coords.textContent = 'Lat: ' + lonLat[1].toFixed(5) + ' | Lon: ' + lonLat[0].toFixed(5);
+    });
+
+    map.getViewport().addEventListener('mouseleave', function() {
+      coords.textContent = 'Mueva el cursor sobre el mapa';
+    });
+
+    function enviarCorreo(event) {
+      event.preventDefault();
+
+      const nombre = document.getElementById('nombre').value;
+      const correo = document.getElementById('correo').value;
+      const asunto = document.getElementById('asunto').value;
+      const mensaje = document.getElementById('mensaje').value;
+
+      const destinatario = 'patricio.mende@espoch.edu.ec';
+      const subject = encodeURIComponent(asunto + ' - enviado por ' + nombre);
+      const body = encodeURIComponent(
+        'Nombre: ' + nombre + '\\n' +
+        'Correo: ' + correo + '\\n\\n' +
+        'Mensaje:\\n' + mensaje
+      );
+
+      window.location.href = 'mailto:' + destinatario + '?subject=' + subject + '&body=' + body;
+    }
+
+    cambiarCapa('mendez:Cuenca_Santiago,mendez:monitoreo,mendez:rios');
+  </script>
+</body>
+</html>
